@@ -11,6 +11,8 @@ interface ProductTableProps {
   ) => void;
   deletingId: string | null;
   updatingStockId: string | null;
+  searchTerm: string;
+  stockFilter: "all" | "low";
 }
 
 export default function ProductTable({
@@ -20,29 +22,35 @@ export default function ProductTable({
   onStockChange,
   deletingId,
   updatingStockId,
+  searchTerm,
+  stockFilter,
 }: ProductTableProps) {
   return (
     <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <div className="flex flex-col gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-lg font-bold text-[#252927]">
             Product Inventory
           </h3>
           <p className="mt-1 text-sm text-gray-500">
-            Manage products and adjust available stock.
+            Search, filter and manage your products.
           </p>
         </div>
 
         <span className="text-sm text-gray-500">
-          {products.length} products
+          {products.length} matching products
         </span>
       </div>
 
       {products.length === 0 ? (
         <div className="p-10 text-center">
-          <p className="font-semibold text-gray-700">No products found</p>
+          <p className="font-semibold text-gray-700">
+            No products found
+          </p>
           <p className="mt-1 text-sm text-gray-500">
-            Add your first product to get started.
+            {searchTerm || stockFilter === "low"
+              ? "Try changing your search or filter."
+              : "Add your first product to get started."}
           </p>
         </div>
       ) : (
@@ -64,7 +72,8 @@ export default function ProductTable({
               {products.map((product) => {
                 const isLowStock = product.stock < 5;
                 const isDeleting = deletingId === product._id;
-                const isUpdatingStock = updatingStockId === product._id;
+                const isUpdatingStock =
+                  updatingStockId === product._id;
 
                 return (
                   <tr
@@ -91,8 +100,12 @@ export default function ProductTable({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => onStockChange(product, "decrease")}
-                          disabled={isUpdatingStock || product.stock === 0}
+                          onClick={() =>
+                            onStockChange(product, "decrease")
+                          }
+                          disabled={
+                            isUpdatingStock || product.stock === 0
+                          }
                           aria-label={`Decrease stock for ${product.name}`}
                           className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 font-bold text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
                         >
@@ -101,7 +114,9 @@ export default function ProductTable({
 
                         <button
                           type="button"
-                          onClick={() => onStockChange(product, "increase")}
+                          onClick={() =>
+                            onStockChange(product, "increase")
+                          }
                           disabled={isUpdatingStock}
                           aria-label={`Increase stock for ${product.name}`}
                           className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#23483F] font-bold text-white transition hover:bg-[#19372F] disabled:cursor-not-allowed disabled:opacity-50"
