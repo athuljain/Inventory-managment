@@ -17,6 +17,7 @@ export default function Home() {
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<IProduct | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [updatingStockId, setUpdatingStockId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
 
   const fetchProducts = useCallback(async () => {
@@ -110,6 +111,52 @@ export default function Home() {
     }
   }
 
+  // Increase or decrease stock by one unit.
+  async function handleStockChange(
+    product: IProduct,
+    direction: "increase" | "decrease"
+  ) {
+    try {
+      setUpdatingStockId(product._id);
+      setActionError("");
+
+      const response = await fetch(
+        `/api/products/${product._id}/stock`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            direction,
+            quantity: 1,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to update stock");
+      }
+
+      // Update the changed product without reloading the whole dashboard.
+      setProducts((currentProducts) =>
+        currentProducts.map((item) =>
+          item._id === product._id
+            ? (result.product as IProduct)
+            : item
+        )
+      );
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Failed to update stock"
+      );
+    } finally {
+      setUpdatingStockId(null);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#F7F6F2] md:flex">
       <Sidebar />
@@ -162,7 +209,9 @@ export default function Home() {
                 products={products}
                 onEdit={openEditForm}
                 onDelete={handleDelete}
+                onStockChange={handleStockChange}
                 deletingId={deletingId}
+                updatingStockId={updatingStockId}
               />
             </>
           )}
