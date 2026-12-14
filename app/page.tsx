@@ -48,9 +48,13 @@ export default function Home() {
     }
   }, []);
 
-  useEffect(() => {
+ useEffect(() => {
+  const timeoutId = setTimeout(() => {
     void fetchProducts();
-  }, [fetchProducts]);
+  }, 0);
+
+  return () => clearTimeout(timeoutId);
+}, [fetchProducts]);
 
   // Search by product name or SKU, then apply the stock filter.
   const filteredProducts = useMemo(() => {

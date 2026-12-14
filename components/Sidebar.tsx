@@ -1,6 +1,8 @@
 
 "use client";
 
+import Link from "next/link";
+
 export default function Sidebar() {
   return (
     <aside className="w-full border-b border-gray-200 bg-[#23483F] text-white md:min-h-screen md:w-64 md:border-b-0 md:border-r md:border-white/10">
@@ -13,22 +15,23 @@ export default function Sidebar() {
         </p>
       </div>
 
-      <nav className="flex gap-2 overflow-x-auto px-4 pb-4 md:flex-col">
-        <a
-          href="/"
-          className="flex shrink-0 items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-medium"
-        >
-          <span>▦</span>
-          Dashboard
-        </a>
+   <nav className="flex gap-2 overflow-x-auto px-4 pb-4 md:flex-col">
+  <Link
+    href="/"
+    className="flex shrink-0 items-center gap-3 rounded-xl bg-white/15 px-4 py-3 text-sm font-medium"
+  >
+    <span>▦</span>
+    Dashboard
+  </Link>
 
-        <a
-          href="/"
-          className="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white"
-        >
-          <span>▤</span>
-          Products
-        </a>
+  <Link
+    href="/"
+    className="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/70 transition hover:bg-white/10 hover:text-white"
+  >
+    <span>▤</span>
+    Products
+  </Link>
+
 
         <div className="mt-6 hidden px-4 text-xs font-semibold uppercase tracking-wider text-white/40 md:block">
           Workspace
