@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -6,12 +5,14 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import StatsCards from "@/components/StatsCards";
 import ProductTable from "@/components/ProductTable";
+import ProductForm from "@/components/ProductForm";
 import type { IProduct } from "@/types/product";
 
 export default function Home() {
   const [products, setProducts] = useState<IProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -19,7 +20,6 @@ export default function Home() {
       setError("");
 
       const response = await fetch("/api/products");
-
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -29,9 +29,7 @@ export default function Home() {
       setProducts(result.products as IProduct[]);
     } catch (error) {
       setError(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong"
+        error instanceof Error ? error.message : "Something went wrong"
       );
     } finally {
       setLoading(false);
@@ -39,7 +37,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    fetchProducts();
+    void fetchProducts();
   }, [fetchProducts]);
 
   const totalProducts = products.length;
@@ -58,6 +56,11 @@ export default function Home() {
     0
   );
 
+  function handleProductSuccess() {
+    setShowForm(false);
+    void fetchProducts();
+  }
+
   return (
     <main className="min-h-screen bg-[#F7F6F2] md:flex">
       <Sidebar />
@@ -66,6 +69,17 @@ export default function Home() {
         <div className="mx-auto max-w-7xl space-y-8">
           <Header productCount={totalProducts} />
 
+          {/* Add Product Button */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="rounded-xl bg-[#23483F] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#19372F]"
+            >
+              + Add Product
+            </button>
+          </div>
+
           {loading ? (
             <div className="rounded-2xl bg-white p-10 text-center text-gray-500">
               Loading inventory...
@@ -73,8 +87,9 @@ export default function Home() {
           ) : error ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
               <p className="font-semibold text-red-700">{error}</p>
+
               <button
-                onClick={fetchProducts}
+                onClick={() => void fetchProducts()}
                 className="mt-3 rounded-lg bg-[#23483F] px-4 py-2 text-sm font-semibold text-white"
               >
                 Try again
@@ -94,6 +109,14 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* Product Form Popup */}
+      {showForm && (
+        <ProductForm
+          onSuccess={handleProductSuccess}
+          onCancel={() => setShowForm(false)}
+        />
+      )}
     </main>
   );
 }
