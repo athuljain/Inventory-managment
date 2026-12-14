@@ -18,7 +18,6 @@ const productSchema = new Schema<IProductDocument>(
       trim: true,
       maxlength: 100,
     },
-
     sku: {
       type: String,
       required: [true, "SKU is required"],
@@ -27,13 +26,11 @@ const productSchema = new Schema<IProductDocument>(
       uppercase: true,
       maxlength: 50,
     },
-
     price: {
       type: Number,
       required: [true, "Price is required"],
       min: [0, "Price cannot be negative"],
     },
-
     stock: {
       type: Number,
       required: [true, "Stock is required"],
