@@ -1,21 +1,31 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
 import { productSchema } from "@/schemas/productSchema";
+import type { IProduct } from "@/types/product";
 
 interface ProductFormProps {
   onSuccess: () => void;
   onCancel: () => void;
+  initialProduct?: IProduct | null;
 }
 
 export default function ProductForm({
   onSuccess,
   onCancel,
+  initialProduct = null,
 }: ProductFormProps) {
-  const [name, setName] = useState("");
-  const [sku, setSku] = useState("");
-  const [price, setPrice] = useState("");
-  const [stock, setStock] = useState("");
+  const isEditing = Boolean(initialProduct);
+
+  const [name, setName] = useState(initialProduct?.name ?? "");
+  const [sku, setSku] = useState(initialProduct?.sku ?? "");
+  const [price, setPrice] = useState(
+    initialProduct ? String(initialProduct.price) : ""
+  );
+  const [stock, setStock] = useState(
+    initialProduct ? String(initialProduct.stock) : ""
+  );
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
@@ -27,7 +37,6 @@ export default function ProductForm({
     setErrors({});
     setApiError("");
 
-    // Convert input strings into numbers before validation.
     const productData = {
       name,
       sku,
@@ -35,7 +44,6 @@ export default function ProductForm({
       stock: stock.trim() === "" ? NaN : Number(stock),
     };
 
-    // Validate using the existing Zod schema.
     const validation = productSchema.safeParse(productData);
 
     if (!validation.success) {
@@ -43,6 +51,7 @@ export default function ProductForm({
 
       validation.error.issues.forEach((issue) => {
         const field = String(issue.path[0]);
+
         if (!fieldErrors[field]) {
           fieldErrors[field] = issue.message;
         }
@@ -55,8 +64,12 @@ export default function ProductForm({
     try {
       setSubmitting(true);
 
-      const response = await fetch("/api/products", {
-        method: "POST",
+      const url = isEditing
+        ? `/api/products/${initialProduct?._id}`
+        : "/api/products";
+
+      const response = await fetch(url, {
+        method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
@@ -66,10 +79,9 @@ export default function ProductForm({
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to create product");
+        throw new Error(result.message || "Failed to save product");
       }
 
-      // Notify the dashboard after successful creation.
       onSuccess();
     } catch (error) {
       setApiError(
@@ -91,10 +103,13 @@ export default function ProductForm({
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-xl font-bold text-[#252927]">
-              Add New Product
+              {isEditing ? "Edit Product" : "Add New Product"}
             </h2>
+
             <p className="mt-1 text-sm text-gray-500">
-              Enter the product details below.
+              {isEditing
+                ? "Update the product details below."
+                : "Enter the product details below."}
             </p>
           </div>
 
@@ -119,6 +134,7 @@ export default function ProductForm({
             <label className="text-sm font-semibold text-gray-700">
               Product Name
             </label>
+
             <input
               type="text"
               value={name}
@@ -127,6 +143,7 @@ export default function ProductForm({
               maxLength={100}
               className={inputClass}
             />
+
             {errors.name && (
               <p className="mt-1 text-xs text-red-600">{errors.name}</p>
             )}
@@ -136,6 +153,7 @@ export default function ProductForm({
             <label className="text-sm font-semibold text-gray-700">
               SKU
             </label>
+
             <input
               type="text"
               value={sku}
@@ -144,9 +162,11 @@ export default function ProductForm({
               maxLength={50}
               className={inputClass}
             />
+
             {errors.sku && (
               <p className="mt-1 text-xs text-red-600">{errors.sku}</p>
             )}
+
             <p className="mt-1 text-xs text-gray-400">
               SKU must be unique for every product.
             </p>
@@ -157,6 +177,7 @@ export default function ProductForm({
               <label className="text-sm font-semibold text-gray-700">
                 Price (₹)
               </label>
+
               <input
                 type="number"
                 min="0"
@@ -166,6 +187,7 @@ export default function ProductForm({
                 placeholder="599"
                 className={inputClass}
               />
+
               {errors.price && (
                 <p className="mt-1 text-xs text-red-600">{errors.price}</p>
               )}
@@ -175,6 +197,7 @@ export default function ProductForm({
               <label className="text-sm font-semibold text-gray-700">
                 Stock Quantity
               </label>
+
               <input
                 type="number"
                 min="0"
@@ -184,6 +207,7 @@ export default function ProductForm({
                 placeholder="10"
                 className={inputClass}
               />
+
               {errors.stock && (
                 <p className="mt-1 text-xs text-red-600">{errors.stock}</p>
               )}
@@ -205,7 +229,11 @@ export default function ProductForm({
               disabled={submitting}
               className="rounded-xl bg-[#23483F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#19372F] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Saving..." : "Save Product"}
+              {submitting
+                ? "Saving..."
+                : isEditing
+                  ? "Update Product"
+                  : "Save Product"}
             </button>
           </div>
         </form>

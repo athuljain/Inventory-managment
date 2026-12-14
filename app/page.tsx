@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -12,7 +13,11 @@ export default function Home() {
   const [products, setProducts] = useState<IProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [showForm, setShowForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<IProduct | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -56,9 +61,53 @@ export default function Home() {
     0
   );
 
-  function handleProductSuccess() {
+  function openCreateForm() {
+    setEditingProduct(null);
+    setShowForm(true);
+    setActionError("");
+  }
+
+  function openEditForm(product: IProduct) {
+    setEditingProduct(product);
+    setShowForm(true);
+    setActionError("");
+  }
+
+  function handleFormSuccess() {
     setShowForm(false);
+    setEditingProduct(null);
     void fetchProducts();
+  }
+
+  async function handleDelete(product: IProduct) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${product.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(product._id);
+      setActionError("");
+
+      const response = await fetch(`/api/products/${product._id}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to delete product");
+      }
+
+      await fetchProducts();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Failed to delete product"
+      );
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -69,16 +118,21 @@ export default function Home() {
         <div className="mx-auto max-w-7xl space-y-8">
           <Header productCount={totalProducts} />
 
-          {/* Add Product Button */}
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setShowForm(true)}
+              onClick={openCreateForm}
               className="rounded-xl bg-[#23483F] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#19372F]"
             >
               + Add Product
             </button>
           </div>
+
+          {actionError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {actionError}
+            </div>
+          )}
 
           {loading ? (
             <div className="rounded-2xl bg-white p-10 text-center text-gray-500">
@@ -104,17 +158,26 @@ export default function Home() {
                 inventoryValue={inventoryValue}
               />
 
-              <ProductTable products={products} />
+              <ProductTable
+                products={products}
+                onEdit={openEditForm}
+                onDelete={handleDelete}
+                deletingId={deletingId}
+              />
             </>
           )}
         </div>
       </div>
 
-      {/* Product Form Popup */}
       {showForm && (
         <ProductForm
-          onSuccess={handleProductSuccess}
-          onCancel={() => setShowForm(false)}
+          key={editingProduct?._id ?? "new-product"}
+          initialProduct={editingProduct}
+          onSuccess={handleFormSuccess}
+          onCancel={() => {
+            setShowForm(false);
+            setEditingProduct(null);
+          }}
         />
       )}
     </main>

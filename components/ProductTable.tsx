@@ -3,9 +3,17 @@ import type { IProduct } from "@/types/product";
 
 interface ProductTableProps {
   products: IProduct[];
+  onEdit: (product: IProduct) => void;
+  onDelete: (product: IProduct) => void;
+  deletingId: string | null;
 }
 
-export default function ProductTable({ products }: ProductTableProps) {
+export default function ProductTable({
+  products,
+  onEdit,
+  onDelete,
+  deletingId,
+}: ProductTableProps) {
   return (
     <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
       <div className="flex flex-col gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -25,16 +33,14 @@ export default function ProductTable({ products }: ProductTableProps) {
 
       {products.length === 0 ? (
         <div className="p-10 text-center">
-          <p className="font-semibold text-gray-700">
-            No products found
-          </p>
+          <p className="font-semibold text-gray-700">No products found</p>
           <p className="mt-1 text-sm text-gray-500">
             Add your first product to get started.
           </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[650px] text-left text-sm">
+          <table className="w-full min-w-[850px] text-left text-sm">
             <thead className="bg-[#F7F6F2] text-xs uppercase tracking-wide text-gray-500">
               <tr>
                 <th className="px-5 py-4 font-semibold">Product</th>
@@ -42,12 +48,14 @@ export default function ProductTable({ products }: ProductTableProps) {
                 <th className="px-5 py-4 font-semibold">Price</th>
                 <th className="px-5 py-4 font-semibold">Stock</th>
                 <th className="px-5 py-4 font-semibold">Status</th>
+                <th className="px-5 py-4 font-semibold">Actions</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-gray-100">
               {products.map((product) => {
                 const isLowStock = product.stock < 5;
+                const isDeleting = deletingId === product._id;
 
                 return (
                   <tr
@@ -80,6 +88,27 @@ export default function ProductTable({ products }: ProductTableProps) {
                       >
                         {isLowStock ? "Low Stock" : "In Stock"}
                       </span>
+                    </td>
+
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(product)}
+                          className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#23483F] transition hover:bg-[#E8F0EC]"
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onDelete(product)}
+                          disabled={isDeleting}
+                          className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isDeleting ? "Deleting..." : "Delete"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
